@@ -1,0 +1,5 @@
+{
+  "playerName": "TestPlayer",
+  "playerColor": "WHITE",
+  "aiModel": "gpt-3.5-turbo"
+}

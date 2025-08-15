@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chess - Play Against AI</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="logo">
+                    <i class="fas fa-chess-king"></i>
+                    AI Chess
+                </h1>
+                <nav class="nav">
+                    <button id="newGameBtn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i>
+                        New Game
+                    </button>
+                    <button id="gamesListBtn" class="btn btn-secondary">
+                        <i class="fas fa-list"></i>
+                        My Games
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Game Setup Modal -->
+            <div id="gameSetupModal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>Start New Game</h2>
+                        <button class="close-btn" id="closeSetupModal">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <form id="gameSetupForm" class="game-setup-form">
+                        <div class="form-group">
+                            <label for="playerName">Your Name</label>
+                            <input type="text" id="playerName" name="playerName" required 
+                                   placeholder="Enter your name">
+                        </div>
+                        <div class="form-group">
+                            <label for="playerColor">Choose Your Color</label>
+                            <div class="color-selection">
+                                <label class="color-option">
+                                    <input type="radio" name="playerColor" value="WHITE" checked>
+                                    <span class="color-display white">
+                                        <i class="fas fa-chess-king"></i>
+                                        White
+                                    </span>
+                                </label>
+                                <label class="color-option">
+                                    <input type="radio" name="playerColor" value="BLACK">
+                                    <span class="color-display black">
+                                        <i class="fas fa-chess-king"></i>
+                                        Black
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="aiModel">AI Opponent</label>
+                            <select id="aiModel" name="aiModel">
+                                <option value="system" selected>System AI (Local - Always Available)</option>
+                                <option value="gpt-3.5-turbo">GPT-3.5 Turbo (Requires API Key)</option>
+                                <option value="gpt-4">GPT-4 (Advanced - Requires API Key)</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-large">
+                            <i class="fas fa-play"></i>
+                            Start Game
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Game Board Section -->
+            <div id="gameSection" class="game-section hidden">
+                <div class="game-info">
+                    <div class="game-status">
+                        <div class="status-item">
+                            <span class="label">Game ID:</span>
+                            <span id="gameId" class="value">-</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">Status:</span>
+                            <span id="gameStatus" class="value">-</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">Turn:</span>
+                            <span id="currentTurn" class="value">-</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">Moves:</span>
+                            <span id="moveCount" class="value">0</span>
+                        </div>
+                    </div>
+                    <div class="game-controls">
+                        <button id="resignBtn" class="btn btn-danger">
+                            <i class="fas fa-flag"></i>
+                            Resign
+                        </button>
+                    </div>
+                </div>
+
+                <div class="game-board-container">
+                    <div class="board-wrapper">
+                        <div id="chessBoard" class="chess-board">
+                            <!-- Chess board squares will be generated by JavaScript -->
+                        </div>
+                        <div class="board-coordinates">
+                            <div class="files">
+                                <span>a</span><span>b</span><span>c</span><span>d</span>
+                                <span>e</span><span>f</span><span>g</span><span>h</span>
+                            </div>
+                            <div class="ranks">
+                                <span>8</span><span>7</span><span>6</span><span>5</span>
+                                <span>4</span><span>3</span><span>2</span><span>1</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="game-sidebar">
+                        <div class="move-history">
+                            <h3>Move History</h3>
+                            <div id="moveHistory" class="move-list">
+                                <!-- Move history will be populated by JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <div class="game-messages">
+                            <h3>Messages</h3>
+                            <div id="gameMessages" class="message-list">
+                                <div class="message info">
+                                    <i class="fas fa-info-circle"></i>
+                                    Game started. Good luck!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Games List Section -->
+            <div id="gamesListSection" class="games-list-section hidden">
+                <div class="section-header">
+                    <h2>My Games</h2>
+                    <button id="refreshGamesBtn" class="btn btn-secondary">
+                        <i class="fas fa-refresh"></i>
+                        Refresh
+                    </button>
+                </div>
+                <div id="gamesList" class="games-grid">
+                    <!-- Games list will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Welcome Section -->
+            <div id="welcomeSection" class="welcome-section">
+                <div class="welcome-content">
+                    <div class="welcome-icon">
+                        <i class="fas fa-chess-board"></i>
+                    </div>
+                    <h1>Welcome to AI Chess</h1>
+                    <p>Challenge yourself against intelligent AI opponents! Play against our built-in System AI (always available) 
+                       or choose advanced AI models powered by OpenAI. Select your color, pick your opponent, and test your chess skills!</p>
+                    <button id="startNewGameBtn" class="btn btn-primary btn-large">
+                        <i class="fas fa-play"></i>
+                        Start Your First Game
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="loading-overlay hidden">
+            <div class="loading-spinner">
+                <i class="fas fa-chess-knight fa-spin"></i>
+                <p>Processing move...</p>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toastContainer" class="toast-container"></div>
+    </div>
+
+    <script src="js/chess-pieces.js"></script>
+    <script src="js/chess-board.js"></script>
+    <script src="js/game-api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
+
